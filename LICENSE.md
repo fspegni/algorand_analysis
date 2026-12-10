@@ -1,6 +1,6 @@
 # License
 
-**[Probabilistic Analysis of Algorand BBA* Consensus Algorithm]**
+**Probabilistic Analysis of Algorand BBA* Consensus Algorithm**
 
 Copyright (c) 2026 Andrea Esposito, Francesco Pio Rossi, Marco Bernardo, Francesco Fabris, Francesco Spegni
 
