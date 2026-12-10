@@ -1,3 +1,3 @@
-#Probabilistic Analysis of Algorand BBA* Consensus Algorithm
+# Probabilistic Analysis of Algorand BBA* Consensus Algorithm
 
 TODO
