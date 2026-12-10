@@ -1,0 +1,28 @@
+module PARAMETERS (TYPES) is
+
+   -- Total number of nodes in the network (primitive parameter)
+   function N: Nat is
+      ensure result >= 2;
+      return 8
+   end function
+
+   -- Number of malicious nodes in the network (primitive parameter)
+   function M: Nat is
+      ensure 0 <= result and result <= N;
+      return 4
+   end function
+
+   -- Expected verifiers committee size (primitive parameter)
+   function C: Nat is
+      ensure 1 <= result and result <= N;
+      return 3
+   end function
+
+----------------------------------------------------------------------
+
+   -- Threshold of votes needed for block commitment or bit adjustment
+   function T: Nat is
+      return (2 * (C + 1)) div 3   -- i.e., (2 / 3) * C, rounded up
+   end function
+
+end module

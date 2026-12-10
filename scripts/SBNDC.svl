@@ -1,0 +1,11 @@
+% svl minimizer.svl
+
+% sh ./bcg_cut "MALGORAND_min.bcg" "MALGORAND_restriction.bcg" "BOYCOTT"
+
+% bcg_cmp -branching -class classes.txt "MALGORAND_restriction.bcg" \
+                                        "MALGORAND_restriction.bcg"
+
+property BRANCHING_SBNDC is
+   % python3 high_transitions.py
+   expected TRUE
+end property

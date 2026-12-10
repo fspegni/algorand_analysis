@@ -1,0 +1,6 @@
+[true* . "BOYCOTT"]
+   (prob
+       (not (COMMIT_PROPOSED_BLOCK or COMMIT_EMPTY_BLOCK))* . COMMIT_EMPTY_BLOCK
+    is
+       >=? 0
+    end prob)

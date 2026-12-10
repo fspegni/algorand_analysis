@@ -1,0 +1,42 @@
+module TYPES (BIT) is
+
+   -- The Bit type is imported from the predefined BIT library
+
+   -- Type definition for the various honesty levels of a node
+   type Morality is
+      HONEST,
+      MALICIOUS,
+      DISGUISED     -- honest behavior of a malicious node
+      with =, <>
+   end type
+
+   -- Type definition for the various kinds of steps of BBA*
+   type Step is
+      S_ZERO,       -- congruent-to-0-modulo-3 step
+      S_ONE,        -- congruent-to-1-modulo-3 step
+      S_TWO         -- congruent-to-2-modulo-3 step
+      with =
+   end type
+
+   -- Type definition for the probability that the selected leader is honest
+   type Prob_h is
+      P_H,          -- REAL (N - M) / REAL (N), was (h ** 2.0) * (1.0 + h - (h ** 2.0)) in CM19
+      1_MINUS_P_H
+      with =
+   end type
+
+   -- Type definition for the probability that a node is selected as a verifier
+   type Prob_v is
+      P_V,          -- REAL (C) / REAL (N)
+      1_MINUS_P_V
+      with =
+   end type
+
+   -- Type definition for the probability of bit flipping in a node during BBA*
+   type Prob_f is
+      P_F,          -- 0.5
+      1_MINUS_P_F
+      with =
+   end type
+
+end module

@@ -1,0 +1,41 @@
+module COUNTER (TYPES, PARAMETERS, CHANNELS) is
+
+   process COUNTER [propagate: Propagate, self_propagate: Self_propagate,
+                    ask: Ask, reply: Reply, apply_vrf: Vrf]
+                   (ID: Nat) is
+
+      var B: Bit, JD, V_0, V_1: Nat in
+         V_0 := 0;
+         V_1 := 0;
+         loop
+            alt
+               only if V_0 + V_1 < N then
+                  alt
+                     propagate (?JD, ?B) where 1 <= JD and JD <= N and JD <> ID
+                  []
+                     self_propagate (?B)
+                  end alt;
+                  if B = 0 then
+                     V_0 += 1
+                  else
+                     V_1 += 1
+                  end if
+               end if
+            []
+               ask (?B);
+               if B = 0 then
+                  reply (V_0)
+               else
+                  reply (V_1)
+               end if
+            []
+               apply_vrf;
+               V_0 := 0;
+               V_1 := 0
+            end alt
+         end loop
+      end var
+
+   end process
+
+end module

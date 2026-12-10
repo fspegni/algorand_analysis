@@ -1,0 +1,266 @@
+module NODE (TYPES, PARAMETERS, CHANNELS, COUNTER) is
+
+   process NODE [receive_block_proposal, commit_proposed_block,
+                 commit_empty_block: Block, boycott: Boycott,
+                 compute_bit_gc: Compute, apply_vrf: Vrf,
+                 propagate: Propagate, self_propagate: Self_propagate,
+                 ask: Ask, reply: Reply, sync: Synchronize,
+                 prob_h: Probability_h, prob_v: Probability_v,
+                 prob_f: Probability_f]
+                (ID: Nat, HMD: Morality) is
+
+      require HMD <> DISGUISED;
+
+      par self_propagate, ask, reply, apply_vrf in
+         N_START [...] (ID, HMD)
+      ||
+         COUNTER [...] (ID)
+      end par
+
+   end process
+
+   -- Initial step in which the minimum hash block is selected
+   -- and malicious nodes decide whether to boycott it or not
+
+   process N_START [receive_block_proposal, commit_proposed_block,
+                    commit_empty_block: Block, boycott: Boycott,
+                    compute_bit_gc: Compute, apply_vrf: Vrf,
+                    propagate: Propagate, self_propagate: Self_propagate,
+                    ask: Ask, reply: Reply, sync: Synchronize,
+                    prob_h: Probability_h, prob_v: Probability_v,
+                    prob_f: Probability_f]
+                   (ID: Nat, HMD: Morality) is
+
+      require HMD <> DISGUISED;
+
+      receive_block_proposal;
+      if HMD = HONEST then
+         N_GC [...] (ID, HONEST)
+      else
+         alt
+            boycott;
+            N_GC [...] (ID, MALICIOUS)
+         []
+            i;
+            N_GC [...] (ID, DISGUISED)
+         end alt
+      end if
+
+   end process
+
+   -- GC steps in which every node computes the initial value of its bit
+   -- after establishing whether the selected leader is honest or not
+
+   process N_GC [receive_block_proposal, commit_proposed_block,
+                 commit_empty_block: Block, boycott: Boycott,
+                 compute_bit_gc: Compute, apply_vrf: Vrf,
+                 propagate: Propagate, self_propagate: Self_propagate,
+                 ask: Ask, reply: Reply, sync: Synchronize,
+                 prob_h: Probability_h, prob_v: Probability_v,
+                 prob_f: Probability_f]
+                (ID: Nat, HMD: Morality) is
+
+      compute_bit_gc;
+      alt
+         PROB_H [prob_h] (ID, P_H);
+         N_PROP [...] (ID, HMD, S_TWO, 0)
+      []
+         PROB_H [prob_h] (ID, 1_MINUS_P_H);
+         N_PROP [...] (ID, HMD, S_TWO, 1)
+      end alt
+
+   end process
+
+   -- Bit propagation by committee members at the end of each step from 4 on
+
+   process N_PROP [receive_block_proposal, commit_proposed_block,
+                   commit_empty_block: Block, boycott: Boycott,
+                   compute_bit_gc: Compute, apply_vrf: Vrf,
+                   propagate: Propagate, self_propagate: Self_propagate,
+                   ask: Ask, reply: Reply, sync: Synchronize,
+                   prob_h: Probability_h, prob_v: Probability_v,
+                   prob_f: Probability_f]
+                  (ID: Nat, HMD: Morality, S: Step, in var B: Bit) is
+
+      if HMD = MALICIOUS then
+         use B;  -- explicitly discard input value of parameter B
+         B := 1
+      end if;
+      apply_vrf;
+      sync;
+      alt
+         PROB_V [prob_v] (ID, P_V);
+         propagate (ID, B);
+         self_propagate (B)
+      []
+         PROB_V [prob_v] (ID, 1_MINUS_P_V)
+      end alt;
+      sync;
+      case S in
+         S_TWO ->
+            N_ENDC [...] (ID, HMD, S_ZERO)
+      |  S_ZERO ->
+            N_ENDC [...] (ID, HMD, S_ONE)
+      |  S_ONE ->
+            N_ADJU [...] (ID, HMD, S_TWO)
+      end case
+
+   end process
+
+   -- Step s > 4 such that s - 2 is congruent to 0 or 1 modulo 3:
+   -- every node checks for the corresponding ending condition
+
+   process N_ENDC [receive_block_proposal, commit_proposed_block,
+                   commit_empty_block: Block, boycott: Boycott,
+                   compute_bit_gc: Compute, apply_vrf: Vrf,
+                   propagate: Propagate, self_propagate: Self_propagate,
+                   ask: Ask, reply: Reply, sync: Synchronize,
+                   prob_h: Probability_h, prob_v: Probability_v,
+                   prob_f: Probability_f]
+                  (ID: Nat, in var HMD: Morality, S: Step) is
+
+      require S = S_ZERO or S = S_ONE;
+
+      var V: Nat in
+         case S in
+            S_ZERO ->
+               ask (0);
+               reply (?V) where V <= N;
+               if V >= T then
+                  commit_proposed_block;
+                  if HMD = DISGUISED then
+                     HMD := MALICIOUS
+                  end if;
+                  N_START [...] (ID, HMD)
+               else
+                  N_ADJU [...] (ID, HMD, S_ZERO)
+               end if
+         |  S_ONE ->
+               ask (1);
+               reply (?V) where V <= N;
+               if V >= T then
+                  commit_empty_block;
+                  if HMD = DISGUISED then
+                     HMD := MALICIOUS
+                  end if;
+                  N_START [...] (ID, HMD)
+               else
+                  N_ADJU [...] (ID, HMD, S_ONE)
+               end if
+         |  any ->
+               raise UNEXPECTED
+         end case
+      end var
+
+   end process
+
+   -- Step s > 4 such that s - 2 is congruent to 0, 1, or 2 modulo 3:
+   -- every node adjusts the value of its bit
+
+   process N_ADJU [receive_block_proposal, commit_proposed_block,
+                   commit_empty_block: Block, boycott: Boycott,
+                   compute_bit_gc: Compute, apply_vrf: Vrf,
+                   propagate: Propagate, self_propagate: Self_propagate,
+                   ask: Ask, reply: Reply, sync: Synchronize,
+                   prob_h: Probability_h, prob_v: Probability_v,
+                   prob_f: Probability_f]
+                  (ID: Nat, HMD: Morality, S: Step) is
+
+      var V: Nat in
+         case S in
+            S_ZERO ->
+               ask (1);
+               reply (?V) where V <= N;
+               if V >= T then
+                  N_PROP [...] (ID, HMD, S_ZERO, 1)
+               else
+                  N_PROP [...] (ID, HMD, S_ZERO, 0)
+               end if
+         |  S_ONE ->
+               ask (0);
+               reply (?V) where V <= N;
+               if V >= T then
+                  N_PROP [...] (ID, HMD, S_ONE, 0)
+               else
+                  N_PROP [...] (ID, HMD, S_ONE, 1)
+               end if
+         |  S_TWO ->
+               ask (0);
+               reply (?V) where V <= N;
+               if V >= T then
+                  N_PROP [...] (ID, HMD, S_TWO, 0)
+               else
+                  ask (1);
+                  reply (?V) where V <= N;
+                  if V >= T then
+                     N_PROP [...] (ID, HMD, S_TWO, 1)
+                  else
+                     alt 
+                        PROB_F [prob_f] (ID, P_F);
+                        N_PROP [...] (ID, HMD, S_TWO, 0)
+                     []
+                        PROB_F [prob_f] (ID, 1_MINUS_P_F);
+                        N_PROP [...] (ID, HMD, S_TWO, 1)
+                     end alt
+                  end if
+               end if
+         end case
+      end var
+
+   end process
+
+   -- Branch of a probabilistic choice related to leader honesty
+
+   process PROB_H [prob_h: Probability_h]
+                  (ID: Nat, p: Prob_h) is
+
+      var p1, p2, p3, p4, p5, p6, p7, p8: Prob_h in
+         prob_h (?p1 where ID = 1 => p1 = p,  -- otherwise ?any Prob_h
+                 ?p2 where ID = 2 => p2 = p,
+                 ?p3 where ID = 3 => p3 = p,
+                 ?p4 where ID = 4 => p4 = p,
+                 ?p5 where ID = 5 => p5 = p,
+                 ?p6 where ID = 6 => p6 = p,
+                 ?p7 where ID = 7 => p7 = p,
+                 ?p8 where ID = 8 => p8 = p)
+      end var
+
+   end process
+
+   -- Branch of a probabilistic choice related to verifier status
+
+   process PROB_V [prob_v: Probability_v]
+                  (ID: Nat, p: Prob_v) is
+
+      var p1, p2, p3, p4, p5, p6, p7, p8: Prob_v in
+         prob_v (?p1 where ID = 1 => p1 = p,  -- otherwise ?any Prob_v
+                 ?p2 where ID = 2 => p2 = p,
+                 ?p3 where ID = 3 => p3 = p,
+                 ?p4 where ID = 4 => p4 = p,
+                 ?p5 where ID = 5 => p5 = p,
+                 ?p6 where ID = 6 => p6 = p,
+                 ?p7 where ID = 7 => p7 = p,
+                 ?p8 where ID = 8 => p8 = p)
+      end var
+
+   end process
+
+   -- Branch of a probabilistic choice related to bit flipping in BBA*
+
+   process PROB_F [prob_f: Probability_f]
+                  (ID: Nat, p: Prob_f) is
+
+      var p1, p2, p3, p4, p5, p6, p7, p8: Prob_f in
+         prob_f (?p1 where ID = 1 => p1 = p,  -- otherwise ?any Prob_f
+                 ?p2 where ID = 2 => p2 = p,
+                 ?p3 where ID = 3 => p3 = p,
+                 ?p4 where ID = 4 => p4 = p,
+                 ?p5 where ID = 5 => p5 = p,
+                 ?p6 where ID = 6 => p6 = p,
+                 ?p7 where ID = 7 => p7 = p,
+                 ?p8 where ID = 8 => p8 = p)
+      end var
+
+   end process
+
+end module

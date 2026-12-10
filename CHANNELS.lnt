@@ -1,0 +1,74 @@
+module CHANNELS (TYPES) is
+
+   -- Channel definition for block proposal/commitment actions
+   channel Block is
+      ()
+   end channel
+
+   -- Channel definition for boycott actions
+   channel Boycott is
+      ()
+   end channel
+
+   -- Channel definition for bit computation actions in GC
+   channel Compute is
+      ()
+   end channel
+
+   -- Channel definition for node self-sortition actions via verifiable random functions
+   channel Vrf is
+      ()
+   end channel
+
+   -- Channel definition for bit propagation actions
+   -- where ID is the node identifier and B is the propagated bit
+   channel Propagate is
+      (ID: Nat, B: Bit)
+   end channel
+
+   -- Channel definition for bit self-propagation actions from a node to its counter
+   -- where B is the propagated bit
+   channel Self_propagate is
+      (B: Bit)
+   end channel
+
+   -- Channel definition for ask actions from a node to its counter
+   -- where B is the bit for which the number of votes is asked
+   channel Ask is
+      (B: Bit)
+   end channel
+
+   -- Channel definition for reply actions from a counter to its node
+   -- where V is the number of votes received for either bit
+   channel Reply is
+      (V: Nat)
+   end channel
+
+   -- Channel definition for synchronization actions among all nodes
+   -- (fully synchronous network model)
+   channel Synchronize is
+      ()
+   end channel
+
+   -- Channel definition for node-level probabilistic choices related to leader honesty
+   -- (as many arguments as there are nodes)
+   channel Probability_h is
+      (P1: Prob_h, P2: Prob_h, P3: Prob_h, P4: Prob_h,
+       P5: Prob_h, P6: Prob_h, P7: Prob_h, P8: Prob_h)
+   end channel
+
+   -- Channel definition for node-level probabilistic choices related to verifier status
+   -- (as many arguments as there are nodes)
+   channel Probability_v is
+      (P1: Prob_v, P2: Prob_v, P3: Prob_v, P4: Prob_v,
+       P5: Prob_v, P6: Prob_v, P7: Prob_v, P8: Prob_v)
+   end channel
+
+   -- Channel definition for node-level probabilistic choices related to bit flipping in BBA*
+   -- (as many arguments as there are nodes)
+   channel Probability_f is
+      (P1: Prob_f, P2: Prob_f, P3: Prob_f, P4: Prob_f,
+       P5: Prob_f, P6: Prob_f, P7: Prob_f, P8: Prob_f)
+   end channel
+
+end module

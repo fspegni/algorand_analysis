@@ -1,0 +1,64 @@
+% cd ..
+% DEFAULT_PROCESS_FILE = "NODE.lnt"
+
+% GENERATE() {
+%    ID = $1
+%    HMD = $2
+%    FILE = $3
+     "$FILE.bcg" = generation of NODE [...] ($ID, $HMD);
+     "${FILE}_min.bcg" = branching reduction of
+                         hide all but RECEIVE_BLOCK_PROPOSAL, BOYCOTT, PROPAGATE,
+                                      COMMIT_PROPOSED_BLOCK, COMMIT_EMPTY_BLOCK,
+                                      SYNC, PROB_H, PROB_V, PROB_F in
+                            strong reduction of
+                            "$FILE.bcg";
+% }
+
+% GENERATE 1 HONEST "node1"
+% GENERATE 2 HONEST "node2"
+% GENERATE 3 HONEST "node3"
+% GENERATE 4 HONEST "node4"
+% GENERATE 5 MALICIOUS "mnode5"
+% GENERATE 6 MALICIOUS "mnode6"
+% GENERATE 7 MALICIOUS "mnode7"
+% GENERATE 8 MALICIOUS "mnode8"
+
+"MALGORAND.bcg" = generation of
+                  par RECEIVE_BLOCK_PROPOSAL, PROPAGATE,
+                      COMMIT_PROPOSED_BLOCK, COMMIT_EMPTY_BLOCK,
+                      SYNC, PROB_H, PROB_V, PROB_F in
+                     "node1_min.bcg"
+                  ||
+                     "node2_min.bcg"
+                  ||
+                     "node3_min.bcg"
+                  ||
+                     "node4_min.bcg"
+                  ||
+                     BOYCOTT -> "mnode5_min.bcg"
+                  ||
+                     BOYCOTT -> "mnode6_min.bcg"
+                  ||
+                     BOYCOTT -> "mnode7_min.bcg"
+                  ||
+                     BOYCOTT -> "mnode8_min.bcg"
+                  end par;
+
+% mv MALGORAND.bcg scripts/
+% cd scripts/
+
+% sh rename_prob.sh
+
+"MALGORAND_min.bcg" = branching reduction of
+                      hide PROPAGATE, SYNC, "prob" in
+                         strong reduction of
+                         "MALGORAND_vis.bcg";
+
+"MALGORAND_min_prob.bcg" = branching probabilistic reduction of
+                           hide PROPAGATE, SYNC in
+                              strong probabilistic reduction of
+                              "MALGORAND_vis.bcg";
+
+% bcg_io "MALGORAND_min.bcg" "MALGORAND_min.aut"
+
+% bcg_io "MALGORAND_min_prob.bcg" "MALGORAND_min_prob.aut"

@@ -1,0 +1,35 @@
+module MALGORAND (TYPES, CHANNELS, NODE) is
+
+   -- Main process for Algorand with honest nodes and malicious nodes
+
+   process MAIN [receive_block_proposal, commit_proposed_block,
+                 commit_empty_block: Block, boycott: Boycott,
+                 compute_bit_gc: Compute, apply_vrf: Vrf,
+                 propagate: Propagate, self_propagate: Self_propagate,
+                 ask: Ask, reply: Reply, sync: Synchronize,
+                 prob_h: Probability_h, prob_v: Probability_v,
+                 prob_f: Probability_f] is
+
+      par receive_block_proposal, propagate,
+          commit_proposed_block, commit_empty_block,
+          sync, prob_h, prob_v, prob_f in
+         NODE [...] (1, HONEST)
+      ||
+         NODE [...] (2, HONEST)
+      ||
+         NODE [...] (3, HONEST)
+      ||
+         NODE [...] (4, HONEST)
+      ||
+         boycott -> NODE [...] (5, MALICIOUS)
+      ||
+         boycott -> NODE [...] (6, MALICIOUS)
+      ||
+         boycott -> NODE [...] (7, MALICIOUS)
+      ||
+         boycott -> NODE [...] (8, MALICIOUS)
+      end par
+
+   end process
+
+end module
