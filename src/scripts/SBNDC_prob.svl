@@ -1,6 +1,6 @@
 % svl minimizer_prob.svl
 
-% sh ./bcg_cut "MALGORAND_min.bcg" "MALGORAND_restriction.bcg" "BOYCOTT"
+% sh ./bcg_cut "MALGORAND_min_prob.bcg" "MALGORAND_restriction.bcg" "BOYCOTT"
 
 % bcg_cmp -prob -branching -class classes.txt "MALGORAND_restriction.bcg" \
                                               "MALGORAND_restriction.bcg"

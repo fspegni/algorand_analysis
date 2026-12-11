@@ -1,8 +1,8 @@
-% svl minimizer_prob.svl
+% svl minimizer.svl
 
-"MALGORAND_restriction.bcg" = cut "BOYCOTT" in "MALGORAND_min.bcg";
+"MALGORAND_restriction.bcg" = cut "BOYCOTT" in "MALGORAND_min_prob.bcg";
 
-"MALGORAND_hiding.bcg" = hide "BOYCOTT" in "MALGORAND_min.bcg";
+"MALGORAND_hiding.bcg" = hide "BOYCOTT" in "MALGORAND_min_prob.bcg";
 
 property BRANCHING_BSNNI_PROB is
    branching probabilistic comparison "MALGORAND_restriction.bcg" == "MALGORAND_hiding.bcg";
